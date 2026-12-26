@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wafer to data center</title>
+<meta name="description" content="An interactive 3D look at how a GPU goes from silicon wafer to package, board, tray, rack and running data center.">
+<meta property="og:title" content="Wafer to data center">
+<meta property="og:description" content="See how a GPU is made, mounted in a rack and put to work, in ten 3D stages.">
+<meta property="og:image" content="https://akhmadgo.github.io/wafer-to-datacenter/docs/tray.jpg">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.16/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.16/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5.0.16/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5.0.16/700.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--panel:light-dark(#fff,#0b2f3e);--ink:light-dark(#06222e,#e4f5fb);--soft:light-dark(#41616e,#a3c4d0);--line:light-dark(#b9d9e4,#1d4a5c);--hot:light-dark(#d1005b,#ff6ba3);--fill:light-dark(#d1005b,#ff6ba3);--s1:light-dark(#fbfcfc,#39434a);--s2:light-dark(#b9c3c9,#0c1114);--on:light-dark(#fff,#06222e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr) 400px;overflow:hidden}
+h1,h2,h3,dd{font-family:"Space Grotesk",Inter,sans-serif;margin:0}
+#view{grid-area:1/1;background:radial-gradient(ellipse at 50% 42%,var(--s1),var(--s2));position:relative;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+h1{position:absolute;left:20px;top:16px;font-size:18px;font-weight:700;pointer-events:none}
+#msg{position:absolute;left:20px;top:46px;color:var(--soft)}
+#tags button{position:absolute;left:0;top:0;min-height:30px;padding:3px 10px;border:0;border-radius:15px;background:var(--panel);color:var(--ink);font:600 13px/1.3 Inter,sans-serif;white-space:nowrap;cursor:pointer;will-change:transform;box-shadow:0 1px 5px #06222e40}
+#tags button::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:14px;background:var(--ink);opacity:.55}
+#tags [aria-pressed=true]{background:var(--fill);color:var(--on);z-index:3}
+#bar{position:absolute;left:16px;right:16px;bottom:14px;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;background:var(--panel);border-radius:14px;padding:8px 12px}
+#cap{grid-column:1/-1;font-weight:600;font-size:15px;min-height:23px}
+.b{min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--ink);background:none;color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.b.p{background:var(--fill);border-color:var(--fill);color:var(--on)}
+.b:disabled{opacity:.35;cursor:default}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--fill);cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+aside{grid-area:1/2;background:var(--panel);overflow-y:auto;padding:22px 24px 28px}
+h2{font-size:34px;line-height:1.05;font-weight:700;margin-bottom:12px}
+p{margin:0 0 14px}
+dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;margin:18px 0}
+dl div{display:flex;flex-direction:column-reverse;justify-content:flex-end}dt{font-size:14px;color:var(--soft);line-height:1.35}dd{font-size:23px;font-weight:700;line-height:1.15}
+h3{font-size:18px;margin:20px 0 6px}
+#parts{margin:0;padding:0;list-style:none}
+#parts button{width:100%;min-height:44px;text-align:start;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:600 16px/1.4 Inter,sans-serif;padding:10px 0;cursor:pointer}
+#parts [aria-expanded=true]{color:var(--hot)}
+#parts p{margin:0 0 12px}
+#flows{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+#flows .b{display:flex;align-items:center;gap:8px}#flows i{width:12px;height:12px;border-radius:50%}
+#flows [aria-pressed=false]{opacity:.45}
+[hidden]{display:none!important}
+.note{font-size:14px;color:var(--soft)}
+a{color:var(--hot)}summary{cursor:pointer;min-height:44px;padding-top:10px;font-weight:600}
+details li{font-size:14px;margin-bottom:6px}details ul{padding-left:18px}
+nav{grid-column:1/-1;display:flex;overflow-x:auto;background:var(--ink);scrollbar-width:none}
+nav a{flex:1 0 auto;padding:13px 14px;text-align:center;color:var(--bg);text-decoration:none;font-weight:600;font-size:14px;outline-offset:-4px}
+nav a[aria-current]{background:var(--fill);color:var(--on)}
+@media(max-width:860px){body{grid-template:minmax(0,56%) minmax(0,1fr) auto/minmax(0,1fr)}aside{grid-area:2/1;padding:16px 18px 24px}nav{grid-row:3}h2{font-size:32px}#bar{left:8px;right:8px;bottom:8px;padding:6px 8px}h1{left:14px;top:10px;font-size:16px}}
+@media(max-width:480px){.b{padding:0 12px}#cap{font-size:14px;min-height:42px;line-height:1.45}#turn{display:none}}
+</style></head><body>
+<main id="view"><canvas id="c" aria-label="3D model of the current stage. Drag to turn it, scroll or pinch to zoom."></canvas><div id="tags"></div>
+<h1>Wafer to data center</h1><div id="msg">Loading the 3D model…</div>
+<div id="bar"><div id="cap" aria-live="off"></div><button class="b p" id="play">Replay</button><button class="b" id="tour" aria-pressed="false">Tour</button><input type="range" id="t" min="0" max="1000" value="0" aria-label="Assembly progress"><button class="b" id="turn">Turn around</button></div></main>
+<aside id="side"><h2 id="ti"></h2><p id="tx"></p><div id="flows" hidden></div><dl id="fx"></dl><h3>Parts, in order</h3><ul id="parts"></ul><p class="note" id="nt" style="margin-top:14px"></p>
+<div style="display:flex;gap:10px;margin:18px 0"><button class="b" id="prev">Back</button><button class="b p" id="next">Next</button></div>
+<details id="src"><summary>Sources and accuracy</summary><p class="note">Counts and ratings follow NVIDIA's GB200 NVL72 documents. The tray and rack follow NVIDIA’s published photos; the chip, board, row and site layouts are illustrative. Lighting and ground textures are free (CC0) photos from <a href="https://polyhaven.com">Poly Haven</a>. Figures marked "about" are rounded or estimated.</p><ul>
+<li><a href="https://docs.nvidia.com/dgx/dgxgb200-user-guide/hardware.html">NVIDIA DGX GB rack hardware guide</a>: tray contents, power shelves, rack power</li>
+<li><a href="https://developer.nvidia.com/blog/nvidia-contributes-nvidia-gb200-nvl72-designs-to-open-compute-project/">NVIDIA's rack design contribution to Open Compute</a>: bus bar, cable cartridges, mating force</li>
+<li><a href="https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-gb200/latest/dgx-superpod-architecture.html">DGX SuperPOD reference architecture</a>: eight-rack unit, 1.2 MW, networks</li>
+<li><a href="https://www.techinsights.com/blog/nvidia-blackwell-b200-high-performance-interconnect-and-packaging-analysis">TechInsights B200 analysis</a>: two dies, eight memory stacks, bridge packaging</li>
+<li><a href="https://conferences.computer.org/ectc/pdfs/ECTC2023-1NkkviSxgDnmPjptC1ysqm/349800b022/349800b022.pdf">TSMC packaging paper, ECTC 2023</a>: packaging order</li>
+<li><a href="https://blogs.nvidia.com/blog/blackwell-platform-water-efficiency-liquid-cooling-data-centers-ai-factories">NVIDIA on liquid cooling</a>, <a href="https://www.hpe.com/int/en/collaterals/collateral.a50009224enw.html">HPE rack specifications</a>: cooling and weight</li>
+<li><a href="https://blog.se.com/datacenter/2026/07/22/powering-the-ai-revolution-a-grid-to-chip-story/">Schneider Electric, grid to chip</a>: the site power chain</li></ul></details>
+<p class="note"><a href="https://github.com/akhmadgo/wafer-to-datacenter">Source code on GitHub</a>. Not affiliated with or endorsed by NVIDIA.</p></aside>
+<nav id="nav" aria-label="Stages"></nav>
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script src="lib/RGBELoader.js"></script>
+<script src="lib/RoundedBoxGeometry.js"></script>
+<script src="text.js"></script>
+<script src="light.js"></script>
+<script src="kit.js"></script>
+<script src="models.js"></script>
+<script src="app.js"></script>
+</body></html>

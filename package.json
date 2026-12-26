@@ -1,0 +1,15 @@
+{
+  "name": "wafer-to-datacenter",
+  "version": "1.0.0",
+  "private": true,
+  "description": "An interactive 3D look at how a GPU goes from silicon wafer to running data center.",
+  "license": "MIT",
+  "scripts": {
+    "start": "node tools/serve.cjs",
+    "test": "node tests/browser.cjs",
+    "shots": "node docs/shots.cjs"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^26.3.0"
+  }
+}
